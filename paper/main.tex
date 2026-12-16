@@ -11,7 +11,7 @@
 
 \begin{document}
 
-\title{Detecting Small Process Shifts in Medical Device Manufacturing: A Validated Simulation Comparison of CUSUM, EWMA and Shewhart Control Charts}
+\title{Do CUSUM and EWMA Charts Still Pay Off on a Real Medical Device Line? Robustness to Autocorrelation, Parameter Estimation and Non-Normality in Catheter Tubing Extrusion}
 
 \author{\IEEEauthorblockN{Ahmed Ali and Ibrahim Othman}
 \IEEEauthorblockA{Faculty of Artificial Intelligence, Kafrelsheikh University, Egypt\\
@@ -20,19 +20,19 @@ Biomedical Industrial Systems Course Project}}
 \maketitle
 
 \begin{abstract}
-Medical device makers monitor critical dimensions with Shewhart charts, which are slow to detect small, sustained drifts. We ask: when all charts share the same false-alarm rate, how much faster do CUSUM and EWMA charts detect small mean shifts, and does that advantage survive realistic departures from textbook assumptions? We calibrated a Shewhart individuals chart, a tabular CUSUM ($k=0.5$) and two EWMA charts ($\lambda=0.1, 0.2$) to an in-control average run length (ARL$_0$) of 370.4. We then estimated their run lengths by Monte Carlo simulation with 30 replications of 1000 runs per condition and validated the estimates against exact integral-equation results, which agreed within 0.8\%. For shifts of 0.25--1.5$\sigma$, CUSUM and EWMA cut the out-of-control ARL by 57--82\% relative to Shewhart (Wilcoxon signed-rank, Holm-adjusted $p<10^{-4}$); for a 1$\sigma$ shift the ARL fell from 43.7 to 9.8--10.0 samples. Shewhart remained best only for shifts of 3$\sigma$. Sensitivity analyses showed that the advantage at a 1$\sigma$ shift persists under non-normal and autocorrelated data. However, autocorrelation of $\phi=0.5$ cut the CUSUM/EWMA ARL$_0$ from 370 to about 50, and Phase~I samples of 25 observations left 41--59\% of charts with ARL$_0<200$. We give design recommendations linked to ISO~13485 and ISO~14971.
+Catheter tubing is extruded continuously and gauged in-line, so diameter data are frequent, often autocorrelated, and charted with limits from short start-up samples. Textbook chart comparisons assume none of this. We ask whether CUSUM and EWMA charts detect small diameter drifts faster than the Shewhart chart at an equal false-alarm rate, and whether that advantage survives autocorrelation, Phase~I estimation and non-normality. We calibrated a Shewhart individuals chart, a CUSUM ($k=0.5$) and two EWMA charts ($\lambda=0.1, 0.2$) to an in-control average run length (ARL$_0$) of 370.4. We estimated run lengths by Monte Carlo simulation (30 replications $\times$ 1000 runs) and validated them against exact integral-equation results, which agreed within 0.8\%. For shifts of 0.25--1.5$\sigma$, CUSUM and EWMA cut the out-of-control ARL by 57--82\% (Wilcoxon, Holm-adjusted $p<10^{-4}$). For a 1$\sigma$ shift the ARL fell from 43.7 to about 10 samples, and this held under non-normal and autocorrelated data. However, autocorrelation of $\phi=0.5$ cut the CUSUM/EWMA ARL$_0$ from 370 to about 50, and Phase~I samples of 25 points left 41--59\% of charts with ARL$_0<200$. Shewhart remained best only for 3$\sigma$ shifts. We give recommendations linked to ISO~13485 and ISO~14971.
 \end{abstract}
 
 \begin{IEEEkeywords}
-statistical process control, CUSUM, EWMA, average run length, medical device manufacturing, ISO 13485
+statistical process control, CUSUM, EWMA, autocorrelation, Phase I estimation, catheter extrusion, ISO 13485
 \end{IEEEkeywords}
 
 \section{Introduction}
-A medical device whose critical dimension drifts out of specification can harm a patient. Examples are the inner diameter of a syringe barrel, which sets the delivered dose, and the seal strength of a sterile barrier. ISO~13485 requires manufacturers to monitor and measure production processes and to analyze the data with appropriate statistical techniques~\cite{iso13485}. The U.S.\ FDA has incorporated ISO~13485 into its Quality Management System Regulation (21~CFR~820), effective February 2026~\cite{fda_qmsr}. The dominant tool on the shop floor is still the Shewhart chart~\cite{shewhart1931}. It reacts well to large, sudden changes but poorly to small, persistent ones~\cite{montgomery2019}. Small drifts are typical of tool wear, resin-lot changes and slow temperature changes in moulding and assembly.
+A medical device whose critical dimension drifts out of specification can harm a patient. We study medical tubing extrusion, which produces catheters and infusion lines. The outer diameter of the tube sets the fit with connectors and the flow rate, and it is measured continuously by an in-line laser gauge. ISO~13485 requires manufacturers to monitor and measure production processes and to analyze the data with appropriate statistical techniques~\cite{iso13485}. The U.S.\ FDA has incorporated ISO~13485 into its Quality Management System Regulation (21~CFR~820), effective February 2026~\cite{fda_qmsr}. The dominant tool on the shop floor is still the Shewhart chart~\cite{shewhart1931}. It reacts well to large, sudden changes but poorly to small, persistent ones~\cite{montgomery2019}. In extrusion, small drifts are typical: die wear, resin-lot changes, melt-temperature changes and puller-speed drift. Because in-line gauges sample quickly, consecutive measurements are often autocorrelated. Control limits are also usually set from a short start-up run.
 
-CUSUM~\cite{page1954} and EWMA~\cite{roberts1959} charts accumulate information over time and are known to detect small shifts faster~\cite{lucas1990,hawkins1998}. Yet published comparisons often use different false-alarm rates for different charts, report a single simulation run, or assume perfectly normal, independent data with known parameters. None of these conditions holds in a real factory. This paper asks the following research question:
+CUSUM~\cite{page1954} and EWMA~\cite{roberts1959} charts accumulate information over time and are known to detect small shifts faster~\cite{lucas1990,hawkins1998}. Yet published comparisons often use different false-alarm rates for different charts, report a single simulation run, or assume perfectly normal, independent data with known parameters. None of these conditions holds on an extrusion line. The question that matters to a plant is therefore not only which chart is fastest in theory, but whether its advantage survives these conditions. This paper asks the following research question:
 
-\emph{When the in-control false-alarm rate is held equal (ARL$_0=370.4$), how much faster do CUSUM and EWMA charts detect mean shifts of 0.25--1.5$\sigma$ in a critical device dimension than the Shewhart chart, and how robust is this advantage to non-normality, autocorrelation and parameter estimation?}
+\emph{When the in-control false-alarm rate is held equal (ARL$_0=370.4$), how much faster do CUSUM and EWMA charts detect mean shifts of 0.25--1.5$\sigma$ in a critical device dimension than the Shewhart chart, and how robust is this advantage to the autocorrelation, Phase~I estimation error and non-normality found in in-line extrusion data?}
 
 Our contributions are:
 \begin{itemize}
@@ -54,7 +54,7 @@ All code is public and regenerates every number in this paper with one command.
 
 \section{System and Methods}
 \subsection{Process model}
-We model one critical-to-quality measurement $X_t$ taken on one unit per sampling interval, for example a syringe barrel inner diameter, in standardized units:
+We model one critical-to-quality measurement $X_t$ taken on one unit per sampling interval, for example the tube outer diameter read by the in-line gauge, in standardized units:
 \begin{equation}
 X_t = \mu_t + \varepsilon_t,\quad \mu_t = \begin{cases}0 & t\le\tau\\ \delta & t>\tau\end{cases},\quad \varepsilon_t \sim N(0,1).
 \end{equation}
@@ -160,7 +160,7 @@ Table~\ref{tab:delay} and Fig.~\ref{fig:delay} show that the ranking holds when 
 \end{figure}
 
 \section{Discussion}
-\textbf{Practical meaning.} Consider an illustrative line that produces 1000 units/h, measures one unit every 15~min and has specification limits at $\pm4\sigma$ (Cp$\,=1.33$). Table~\ref{tab:practical} converts the steady-state delays to this line. For a 1$\sigma$ drift, the Shewhart chart needs about 11~h to signal. During that time about 11,000 units are made, and about 14 extra nonconforming units are expected. CUSUM signals after about 2.3~h with about 3 extra nonconforming units, a 79\% reduction. For a 0.5$\sigma$ drift the difference is 38.9~h against 6.9~h for EWMA$_{0.1}$. All charts have the same false-alarm rate, one false alarm per 370 samples or about one every 3.9 days of continuous production, so in the ideal case this gain comes at no extra false-alarm cost. The real price is the sensitivity to autocorrelation and estimation error shown in Section~\ref{sec:sens}. In ISO~14971 terms~\cite{iso14971}, a missed drift is a patient-safety risk, while a false alarm is a production cost.
+\textbf{Practical meaning.} Consider an illustrative extrusion line that produces 1000 catheter segments per hour, charts one gauge reading every 15~min and has specification limits at $\pm4\sigma$ (Cp$\,=1.33$). Table~\ref{tab:practical} converts the steady-state delays to this line. For a 1$\sigma$ drift, the Shewhart chart needs about 11~h to signal. During that time about 11,000 units are made, and about 14 extra nonconforming units are expected. CUSUM signals after about 2.3~h with about 3 extra nonconforming units, a 79\% reduction. For a 0.5$\sigma$ drift the difference is 38.9~h against 6.9~h for EWMA$_{0.1}$. All charts have the same false-alarm rate, one false alarm per 370 samples or about one every 3.9 days of continuous production, so in the ideal case this gain comes at no extra false-alarm cost. The real price is the sensitivity to autocorrelation and estimation error shown in Section~\ref{sec:sens}. In ISO~14971 terms~\cite{iso14971}, a missed drift is a patient-safety risk, while a false alarm is a production cost.
 
 \begin{table}[t]
 \caption{Illustrative translation (1000 units/h, one sample per 15 min, specification limits $\pm4\sigma$): hours to detection / extra nonconforming units produced before the signal.}

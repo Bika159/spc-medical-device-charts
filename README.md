@@ -1,4 +1,4 @@
-# Detecting Small Process Shifts in Medical Device Manufacturing: CUSUM and EWMA vs. Shewhart Charts
+# Do CUSUM and EWMA Charts Still Pay Off on a Real Medical Device Line? Robustness Study for Catheter Tubing Extrusion
 
 Reproducibility repository for our Biomedical Industrial Systems course project (Topic 1, Statistical Process Control).
 
@@ -39,4 +39,4 @@ Tested with Python 3.13.2, numpy 2.2.2, scipy 1.16.3, pandas 2.2.3 and matplotli
 
 ## Data
 
-No patient or company data is used. The data come from a stochastic simulation of a standardised critical-to-quality measurement, for example the inner diameter of a syringe barrel. The simulation is validated against exact numerical ARL values (E1: the error is below 1%) and against published textbook values (for example, CUSUM with k = 0.5 and h = 5 gives ARL0 = 465 and ARL(1 sigma) = 10.4).
+No patient or company data is used. The data come from a stochastic simulation of a standardised critical-to-quality measurement, for example the outer diameter of extruded catheter tubing measured by an in-line gauge. The simulation is validated against exact numerical ARL values (E1: the error is below 1%) and against published textbook values (for example, CUSUM with k = 0.5 and h = 5 gives ARL0 = 465 and ARL(1 sigma) = 10.4).

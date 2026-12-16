@@ -19,7 +19,7 @@ const SHEW = "8A9399", CUS = "E4572E", EW1 = "0E7C86", EW2 = "F4A261";
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = "Detecting Small Process Shifts in Medical Device Manufacturing";
+pres.title = "Do CUSUM and EWMA charts still pay off on a real device line?";
 
 pres.defineSlideMaster({
   title: "DARK",
@@ -54,28 +54,28 @@ const dot = (slide, x, y, d, color, label) => {
 
 // 1 ─ Title
 let s = pres.addSlide({ masterName: "DARK" });
-s.addText("Detecting Small Process Shifts in Medical Device Manufacturing", { placeholder: "title" });
+s.addText("Do CUSUM and EWMA charts still pay off on a real device line?", { placeholder: "title" });
 s.addText([
-  { text: "A validated simulation comparison of CUSUM, EWMA and Shewhart control charts", options: { breakLine: true } },
+  { text: "Robustness to autocorrelation, Phase I estimation and non-normality in catheter tubing extrusion", options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 8 } },
   { text: "Ahmed Ali  ·  Ibrahim Othman", options: { breakLine: true, color: K.lt1, bold: true } },
   { text: "Faculty of Artificial Intelligence, Kafrelsheikh University · Topic 1: Statistical Process Control", options: { fontSize: 12 } },
 ], { placeholder: "body" });
-s.addNotes("[Ahmed] Good morning. Our project is about statistical process control in medical device factories. We ask a simple question: which monitoring chart catches a small problem on the production line first? Everything we show today comes from code in our public GitHub repository.");
+s.addNotes("[Ahmed] Good morning. Our project is about statistical process control on a medical tubing extrusion line, where catheters are made. We ask: which monitoring chart catches a small problem first, and does that still hold under real factory conditions? Everything we show today comes from code in our public GitHub repository.");
 
 // 2 ─ Problem
 s = pres.addSlide({ masterName: "CONTENT" });
 s.addText("Small drifts are the dangerous ones", { placeholder: "title" });
 T(s, [
-  { text: "A syringe barrel that is slightly too wide delivers the wrong dose.", options: { breakLine: true } },
-  { text: "Tool wear, a new resin lot or a slow temperature change push the dimension away from target little by little.", options: { breakLine: true } },
-  { text: "Most plants still watch these dimensions with a Shewhart chart, which reacts to single extreme points.", options: {} },
+  { text: "Catheter tubing is extruded non-stop; its outer diameter sets connector fit and flow.", options: { breakLine: true } },
+  { text: "Die wear, a new resin lot or melt-temperature drift push the diameter off target little by little.", options: { breakLine: true } },
+  { text: "In-line gauges give autocorrelated data and limits come from short start-up runs, yet textbooks assume neither.", options: {} },
 ], { x: 0.5, y: 1.3, w: 5.0, h: 3.0, fontSize: 16, color: K.dk1, paraSpaceAfter: 10, valign: "top" });
 card(s, 5.9, 1.3, 3.6, 3.4, K.dk2);
 T(s, "44", { x: 6.1, y: 1.5, w: 3.2, h: 1.2, fontSize: 66, bold: true, color: K.lt1, fontFace: "Cambria" });
 T(s, "samples on average before a Shewhart chart notices a 1σ drift", { x: 6.1, y: 2.75, w: 3.2, h: 0.8, fontSize: 15, color: "CFE6E8" });
 T(s, "≈ 11 hours of production at one sample every 15 min", { x: 6.1, y: 3.7, w: 3.2, h: 0.7, fontSize: 13, italic: true, color: K.accent4 });
-s.addNotes("[Ahmed] Medical devices like syringes have critical dimensions. If the barrel diameter drifts slowly, the dose is wrong, and that is a patient-safety risk. Factories usually use the Shewhart chart. Our simulation shows it needs about 44 samples to detect a drift of one standard deviation. That is about 11 hours of production in our example line.");
+s.addNotes("[Ahmed] Catheter tubing is extruded continuously, and an in-line laser gauge measures its diameter. If the diameter drifts slowly, connectors do not fit and flow changes, which is a patient-safety risk. The data are often correlated in time, and limits are set from short start-up runs. Factories usually use the Shewhart chart. Our simulation shows it needs about 44 samples to detect a drift of one standard deviation. That is about 11 hours of production in our example line.");
 
 // 3 ─ Question + charts
 s = pres.addSlide({ masterName: "CONTENT" });
@@ -228,7 +228,7 @@ s.addNotes("[Ibrahim] From the results we give three recommendations. One: use E
 s = pres.addSlide({ masterName: "DARK" });
 s.addText("Answer: 57–82% faster detection of small shifts, if the false-alarm rate is protected", { placeholder: "title" });
 s.addText([
-  { text: "Limitations: simulated data (validated, not plant data), step shifts only, individual observations, illustrative cost model.", options: { breakLine: true } },
+  { text: "Limitations: validated simulation, not plant data; step shifts only; illustrative cost model.", options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 8 } },
   { text: "Code & all results: github.com/Bika159/spc-medical-device-charts  ·  python run_all.py", options: { breakLine: true, color: K.accent4 } },
   { text: " ", options: { breakLine: true, fontSize: 8 } },
