@@ -1,0 +1,31 @@
+Calibrated design: {
+ "cusum_k": 0.5,
+ "cusum_h": 4.774892655183174,
+ "ewma1_lam": 0.1,
+ "ewma1_L": 2.7014593913726754,
+ "ewma1_c": 0.6197572887932835,
+ "ewma2_lam": 0.2,
+ "ewma2_L": 2.8593362584728994,
+ "ewma2_c": 0.9531120861576332
+}
+E1 shift 0.0: done (12s)
+E1 shift 0.25: done (20s)
+E1 shift 0.5: done (24s)
+E1 shift 0.75: done (26s)
+E1 shift 1.0: done (27s)
+E1 shift 1.5: done (28s)
+E1 shift 2.0: done (28s)
+E1 shift 3.0: done (28s)
+E2 done (43s)
+E3 Normal (reference) done (54s)
+E3 Student-t, 5 df done (62s)
+E3 Gamma(4), skewed done (70s)
+E3 AR(1), phi = 0.25 done (80s)
+E3 AR(1), phi = 0.50 done (90s)
+E4 m=25 done (114s)
+E4 m=50 done (137s)
+E4 m=100 done (170s)
+E4 m=200 done (208s)
+E4 m=500 done (226s)
+E5 done (227s)
+All experiments finished in 231 s

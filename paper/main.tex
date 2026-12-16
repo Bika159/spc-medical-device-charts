@@ -1,0 +1,224 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{../figures/}{figures/}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\begin{document}
+
+\title{Detecting Small Process Shifts in Medical Device Manufacturing: A Validated Simulation Comparison of CUSUM, EWMA and Shewhart Control Charts}
+
+\author{\IEEEauthorblockN{Ahmed Ali and Ibrahim Othman}
+\IEEEauthorblockA{Faculty of Artificial Intelligence, Kafrelsheikh University, Egypt\\
+Biomedical Industrial Systems Course Project}}
+
+\maketitle
+
+\begin{abstract}
+Medical device makers monitor critical dimensions with Shewhart charts, which are slow to detect small, sustained drifts. We ask: when all charts share the same false-alarm rate, how much faster do CUSUM and EWMA charts detect small mean shifts, and does that advantage survive realistic departures from textbook assumptions? We calibrated a Shewhart individuals chart, a tabular CUSUM ($k=0.5$) and two EWMA charts ($\lambda=0.1, 0.2$) to an in-control average run length (ARL$_0$) of 370.4. We then estimated their run lengths by Monte Carlo simulation with 30 replications of 1000 runs per condition and validated the estimates against exact integral-equation results, which agreed within 0.8\%. For shifts of 0.25--1.5$\sigma$, CUSUM and EWMA cut the out-of-control ARL by 57--82\% relative to Shewhart (Wilcoxon signed-rank, Holm-adjusted $p<10^{-4}$); for a 1$\sigma$ shift the ARL fell from 43.7 to 9.8--10.0 samples. Shewhart remained best only for shifts of 3$\sigma$. Sensitivity analyses showed that the advantage at a 1$\sigma$ shift persists under non-normal and autocorrelated data. However, autocorrelation of $\phi=0.5$ cut the CUSUM/EWMA ARL$_0$ from 370 to about 50, and Phase~I samples of 25 observations left 41--59\% of charts with ARL$_0<200$. We give design recommendations linked to ISO~13485 and ISO~14971.
+\end{abstract}
+
+\begin{IEEEkeywords}
+statistical process control, CUSUM, EWMA, average run length, medical device manufacturing, ISO 13485
+\end{IEEEkeywords}
+
+\section{Introduction}
+A medical device whose critical dimension drifts out of specification can harm a patient. Examples are the inner diameter of a syringe barrel, which sets the delivered dose, and the seal strength of a sterile barrier. ISO~13485 requires manufacturers to monitor and measure production processes and to analyze the data with appropriate statistical techniques~\cite{iso13485}. The U.S.\ FDA has incorporated ISO~13485 into its Quality Management System Regulation (21~CFR~820), effective February 2026~\cite{fda_qmsr}. The dominant tool on the shop floor is still the Shewhart chart~\cite{shewhart1931}. It reacts well to large, sudden changes but poorly to small, persistent ones~\cite{montgomery2019}. Small drifts are typical of tool wear, resin-lot changes and slow temperature changes in moulding and assembly.
+
+CUSUM~\cite{page1954} and EWMA~\cite{roberts1959} charts accumulate information over time and are known to detect small shifts faster~\cite{lucas1990,hawkins1998}. Yet published comparisons often use different false-alarm rates for different charts, report a single simulation run, or assume perfectly normal, independent data with known parameters. None of these conditions holds in a real factory. This paper asks the following research question:
+
+\emph{When the in-control false-alarm rate is held equal (ARL$_0=370.4$), how much faster do CUSUM and EWMA charts detect mean shifts of 0.25--1.5$\sigma$ in a critical device dimension than the Shewhart chart, and how robust is this advantage to non-normality, autocorrelation and parameter estimation?}
+
+Our contributions are:
+\begin{itemize}
+\item A fair, calibrated comparison of four charts, run on common random numbers, with 95\% confidence intervals and paired significance tests.
+\item Validation of every simulated ARL against exact integral-equation solutions.
+\item A sensitivity analysis covering non-normal data, autocorrelated data, Phase~I estimation error and chart design parameters.
+\item A translation of the results into hours to detection and nonconforming units, linked to ISO~13485 and ISO~14971.
+\end{itemize}
+All code is public and regenerates every number in this paper with one command.
+
+\section{Related Work}
+\textbf{Chart design.} Page introduced the CUSUM~\cite{page1954} and Roberts the EWMA~\cite{roberts1959}. Lucas and Saccucci~\cite{lucas1990} tabulated EWMA ARLs and showed that small $\lambda$ suits small shifts. Hawkins and Olwell~\cite{hawkins1998} showed that a CUSUM with $k=\delta/2$ is optimal for a shift of size $\delta$. Lucas and Crosier~\cite{lucas1982} added the fast-initial-response feature. We do not propose a new chart. Instead, we place these classical designs in a common, calibrated setting that a device manufacturer can reproduce.
+
+\textbf{Exact run-length computation.} Brook and Evans~\cite{brook1972} computed the CUSUM run-length distribution with a Markov chain, and Crowder~\cite{crowder1987} solved the EWMA ARL as an integral equation. Most course-level and industrial studies rely on simulation alone. We use both methods so that each validates the other.
+
+\textbf{Departures from assumptions.} Borror et al.~\cite{borror1999} showed that EWMA charts with small $\lambda$ are robust to non-normal data. Alwan and Roberts~\cite{alwan1988} showed that autocorrelation invalidates standard control limits. Jensen et al.~\cite{jensen2006} reviewed how estimating parameters from a Phase~I sample degrades chart performance. Woodall and Mahmoud~\cite{woodall2005} showed that EWMA charts can be slow to react when a shift occurs after the statistic has wandered, an effect that zero-state ARL hides. Woodall~\cite{woodall2000} argued that chart evaluation should reflect practice. Previous work studied these effects one at a time. We quantify all of them on one calibrated chart set and report their relative importance for a device production setting.
+
+\textbf{Regulation.} ISO~13485~\cite{iso13485}, the FDA QMSR~\cite{fda_qmsr} and the GHTF process-validation guidance~\cite{ghtf2004} require monitoring of validated processes but do not prescribe a chart. ISO~14971~\cite{iso14971} frames the trade-off between missed detection, which is a patient risk, and false alarms, which carry a production cost.
+
+\section{System and Methods}
+\subsection{Process model}
+We model one critical-to-quality measurement $X_t$ taken on one unit per sampling interval, for example a syringe barrel inner diameter, in standardized units:
+\begin{equation}
+X_t = \mu_t + \varepsilon_t,\quad \mu_t = \begin{cases}0 & t\le\tau\\ \delta & t>\tau\end{cases},\quad \varepsilon_t \sim N(0,1).
+\end{equation}
+Here $\delta$ is the sustained shift in units of the process standard deviation $\sigma$. Section~\ref{sec:sens} relaxes the normality, independence and known-parameter assumptions.
+
+\subsection{Control charts}
+\textbf{Shewhart (baseline).} The chart signals when $|X_t|>3$, the current practice in many plants~\cite{montgomery2019}.
+
+\textbf{CUSUM.} The tabular two-sided CUSUM uses $S^+_t=\max(0,S^+_{t-1}+X_t-k)$ and $S^-_t=\max(0,S^-_{t-1}-X_t-k)$ and signals when $\max(S^+_t,S^-_t)>h$. We set $k=0.5$, which is optimal for $\delta=1$~\cite{hawkins1998}.
+
+\textbf{EWMA.} The chart uses $Z_t=(1-\lambda)Z_{t-1}+\lambda X_t$ and signals when $|Z_t|>L\sqrt{\lambda/(2-\lambda)}$ (asymptotic limits). We test $\lambda=0.1$ and $\lambda=0.2$.
+
+\textbf{Calibration.} For a fair comparison, $h$ and $L$ were chosen by root-finding so that every chart has ARL$_0=370.4$, the value of the 3$\sigma$ Shewhart chart. This gives $h=4.775$, $L=2.701$ for $\lambda=0.1$ and $L=2.859$ for $\lambda=0.2$.
+
+\subsection{Exact ARL (validation model)}
+We computed the ARL of the CUSUM from the integral equation of the one-sided chart, solved with 80-point Gauss--Legendre quadrature (equivalent to the Markov-chain method~\cite{brook1972}), and combined the two sides as $1/\text{ARL}=1/\text{ARL}^++1/\text{ARL}^-$~\cite{montgomery2019}. We obtained the EWMA ARL from Crowder's integral equation~\cite{crowder1987} with 100 nodes. Our solver reproduces the published values: ARL$_0=168$ and $465$ for CUSUM with $h=4$ and $h=5$, and ARL$_0=500$ for EWMA with $\lambda=0.1$ and $L=2.814$~\cite{montgomery2019,lucas1990}.
+
+\subsection{Monte Carlo simulation}
+All four charts monitor the \emph{same} simulated stream (common random numbers), so the comparisons are paired. For each condition we ran 30 independent replications with distinct seeds derived from a master seed, each with 1000 run lengths. We report the mean over replications with a $t$-based 95\% confidence interval (CI).
+
+\section{Experimental Setup}
+\textbf{Metrics.} The main metric is the zero-state average run length (ARL), the expected number of samples to the first signal, where the shift starts at $t=0$. We also report the standard deviation of the run length and the steady-state conditional delay: the shift starts after $\tau=50$ samples, and runs with a false alarm before $\tau$ are excluded~\cite{woodall2005}.
+
+\textbf{Experiments.} E1: zero-state ARL for $\delta\in\{0,0.25,0.5,0.75,1,1.5,2,3\}$. E2: steady-state delay (500 runs per replication). E3: robustness to heavy-tailed noise (Student-$t$, 5~df), skewed noise (Gamma(4), skewness 1), and AR(1) autocorrelation with $\phi\in\{0.25,0.5\}$. In E3 all inputs were standardized to unit variance and the chart limits were left unchanged. E4: Phase~I estimation. Here $\mu$ and $\sigma$ are estimated from $m\in\{25,\dots,500\}$ in-control observations using the mean and the average moving range divided by 1.128. For each of 1000 Phase~I samples we computed the conditional ARL$_0$ exactly. E5: ablation of $\lambda$ and $k$, with each design recalibrated to ARL$_0=370.4$. E6: practical translation under stated assumptions.
+
+\textbf{Statistics.} For each shift we compared every chart with Shewhart using a two-sided Wilcoxon signed-rank test on the 30 paired replication ARLs, with Holm correction over the 24 tests.
+
+\textbf{Software.} Python 3.13.2, NumPy 2.2.2, SciPy 1.16.3, pandas 2.2.3 and Matplotlib 3.10.1. The full run takes about 4 minutes on a laptop.
+
+\section{Results}
+\subsection{Validation and main comparison}
+Table~\ref{tab:main} and Fig.~\ref{fig:arl} show the zero-state ARL. In all 32 cells the simulated ARL is within 0.8\% of the exact value, and in 30 of the 32 cells the exact value lies inside the 95\% CI. The two exceptions ($\delta=2$, CUSUM and EWMA$_{0.1}$) differ from the exact value by less than 0.5\%, so the simulation model is validated. In control ($\delta=0$) all charts have ARL$_0\approx370$, and no difference is significant (Holm $p=1.0$). The comparison is therefore fair.
+
+For small shifts the improvement is large. At $\delta=0.5$ the Shewhart chart needs 154.6 samples on average, whereas EWMA$_{0.1}$ needs 28.3 ($-82\%$) and CUSUM 35.3 ($-77\%$). At $\delta=1$ all three alternatives need about 9.8 samples, against 43.7 for Shewhart ($-77\%$). Every difference for $0<\delta\le2$ is significant (Holm $p<10^{-7}$). The advantage shrinks as the shift grows. At $\delta=3$ Shewhart is significantly \emph{faster} (2.0 samples against 2.3--2.8). Among the alternatives, EWMA$_{0.1}$ is fastest for $\delta\le1$ and EWMA$_{0.2}$ for $\delta\ge1.5$, with CUSUM close behind in both ranges.
+
+\begin{table}[t]
+\caption{Zero-state ARL (samples): simulation mean $\pm$ 95\% CI half-width, with the exact value in parentheses. Bold: best chart. All charts are calibrated to ARL$_0=370.4$.}
+\label{tab:main}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{C{0.6cm}C{1.65cm}C{1.65cm}C{1.65cm}C{1.65cm}}
+\toprule
+$\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
+\input{tables/tab_main.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_arl_vs_shift.pdf}
+\caption{Out-of-control ARL against shift size (log scale). Markers: simulation with 95\% CI. Lines: exact integral-equation ARL.}
+\label{fig:arl}
+\end{figure}
+
+\subsection{Steady-state detection delay}
+Table~\ref{tab:delay} and Fig.~\ref{fig:delay} show that the ranking holds when the shift starts after 50 in-control samples. At $\delta=0.5$ the delay is 155.6 samples for Shewhart and 27.6 for EWMA$_{0.1}$ ($-82\%$). At $\delta=1$ it is 43.9 for Shewhart against 9.2--9.6 for the alternatives. In the steady state, however, EWMA$_{0.1}$ loses its lead for $\delta\ge1$, and CUSUM becomes the fastest chart (9.2 against 9.5 samples at $\delta=1$, and 5.1 against 5.7 at $\delta=1.5$). This reflects the inertia of an EWMA with small $\lambda$~\cite{woodall2005}: when the shift arrives, the statistic may sit on the wrong side of the center line. Shewhart is again fastest only at $\delta=3$ (2.0 samples against 2.3--2.7).
+
+\begin{table}[t]
+\caption{Steady-state conditional detection delay (samples), shift after $\tau=50$. The 95\% CI half-width is below 2.1\% of the mean in every cell. Bold: best chart.}
+\label{tab:delay}
+\centering\footnotesize
+\begin{tabular}{ccccc}
+\toprule
+$\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
+\input{tables/tab_delay.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_steady_state_delay.pdf}
+\caption{Steady-state detection delay against shift size (shift after 50 in-control samples), with 95\% CI.}
+\label{fig:delay}
+\end{figure}
+
+\subsection{Sensitivity analysis}\label{sec:sens}
+\textbf{Non-normal and autocorrelated data (E3).} Table~\ref{tab:robust} shows the results. Heavy tails cut the Shewhart ARL$_0$ from 370 to 86, a 4.3-fold increase in false alarms, while EWMA$_{0.1}$ kept 287 (Gamma: 98 against 343). This agrees with~\cite{borror1999}. Autocorrelation has the opposite effect. Shewhart is almost unaffected, but at $\phi=0.5$ the ARL$_0$ of CUSUM and EWMA falls to 47--54, about seven times more false alarms. In every scenario the out-of-control ARL at $\delta=1$ of CUSUM and EWMA stays near 10 samples, against 24--55 for Shewhart.
+
+\begin{table}[t]
+\caption{Robustness: ARL$_0$ / ARL at $\delta=1$ with the normal-theory limits unchanged.}
+\label{tab:robust}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccc}
+\toprule
+Scenario & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
+\input{tables/tab_robust.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phase I estimation (E4).} Table~\ref{tab:phase1} and Fig.~\ref{fig:phase1} show the results. With only $m=25$ Phase~I observations, a common practice, 41\% of Shewhart charts and 52--59\% of CUSUM/EWMA charts had ARL$_0<200$, that is, at least 85\% more false alarms than designed. Even at $m=200$ the figure was 17--20\%. Only with $m=500$ did it fall to 4--6\%. This agrees with~\cite{jensen2006}. Estimation error affects the alternatives slightly more than Shewhart, but it does not remove their detection advantage.
+
+\begin{table}[t]
+\caption{Phase I estimation: median conditional ARL$_0$ / percentage of charts with ARL$_0<200$ (1000 Phase I samples per $m$).}
+\label{tab:phase1}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccc}
+\toprule
+$m$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
+\input{tables/tab_phase1.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_phase1.pdf}
+\caption{Share of charts whose actual ARL$_0$ is below 200 when $\mu$ and $\sigma$ are estimated from $m$ Phase I observations.}
+\label{fig:phase1}
+\end{figure}
+
+\textbf{Design ablation (E5).} Fig.~\ref{fig:ablation} shows the effect of the design parameters. Reducing $\lambda$ from 0.75 to 0.05 lowers the ARL at $\delta=0.5$ from 110 to 26.5 samples but raises the ARL at $\delta=3$ from 1.8 to 3.4. CUSUM shows the same pattern with $k$: $k=0.25$ is best at $\delta=0.5$ (28.8) and $k=1.5$ at $\delta=3$ (1.7). Large $\lambda$ or $k$ make the chart behave like a Shewhart chart. The design parameter, not the chart family, therefore drives the result: CUSUM ($k=0.5$) and EWMA ($\lambda=0.2$) perform almost the same at every shift.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_ablation.pdf}
+\caption{Ablation: ARL against EWMA $\lambda$ (left) and CUSUM $k$ (right), each recalibrated to ARL$_0=370.4$ (exact computation).}
+\label{fig:ablation}
+\end{figure}
+
+\section{Discussion}
+\textbf{Practical meaning.} Consider an illustrative line that produces 1000 units/h, measures one unit every 15~min and has specification limits at $\pm4\sigma$ (Cp$\,=1.33$). Table~\ref{tab:practical} converts the steady-state delays to this line. For a 1$\sigma$ drift, the Shewhart chart needs about 11~h to signal. During that time about 11,000 units are made, and about 14 extra nonconforming units are expected. CUSUM signals after about 2.3~h with about 3 extra nonconforming units, a 79\% reduction. For a 0.5$\sigma$ drift the difference is 38.9~h against 6.9~h for EWMA$_{0.1}$. All charts have the same false-alarm rate, one false alarm per 370 samples or about one every 3.9 days of continuous production, so in the ideal case this gain comes at no extra false-alarm cost. The real price is the sensitivity to autocorrelation and estimation error shown in Section~\ref{sec:sens}. In ISO~14971 terms~\cite{iso14971}, a missed drift is a patient-safety risk, while a false alarm is a production cost.
+
+\begin{table}[t]
+\caption{Illustrative translation (1000 units/h, one sample per 15 min, specification limits $\pm4\sigma$): hours to detection / extra nonconforming units produced before the signal.}
+\label{tab:practical}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{ccccc}
+\toprule
+$\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
+\input{tables/tab_practical.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Links to standards.} ISO~13485 clauses 7.5.6 and 8.2.5 require that validated processes be monitored and stay in their validated state~\cite{iso13485}. The GHTF guidance names control charts as a monitoring tool~\cite{ghtf2004}. Our results support three practical rules:
+\begin{itemize}
+\item Use an EWMA ($\lambda\approx0.1$--$0.2$) or a CUSUM ($k=0.5$) for critical dimensions where drift is the expected failure mode, and keep a Shewhart chart, or a combined Shewhart--CUSUM, for sudden large faults.
+\item Collect at least 200--500 Phase~I observations, or widen the limits, before relying on the designed false-alarm rate.
+\item Check the autocorrelation of the data before you deploy a chart. If the lag-1 autocorrelation exceeds about 0.25, chart the residuals of a time-series model~\cite{alwan1988}. Otherwise the CUSUM/EWMA will raise alarms several times as often as designed.
+\end{itemize}
+
+\textbf{Where the method fails.} The alternatives lose to Shewhart for shifts of 3$\sigma$ and larger. They raise far more false alarms than designed when the data are autocorrelated. They also need a well-estimated in-control state.
+
+\section{Conclusion and Limitations}
+To answer our research question: at an equal ARL$_0$ of 370.4, CUSUM and EWMA charts detect mean shifts of 0.25--1.5$\sigma$ 57--82\% faster than the Shewhart chart. The difference is statistically significant and validated against exact computation, and it persists under non-normal and autocorrelated data. It holds only if the in-control false-alarm rate is protected by adequate Phase~I data and by handling autocorrelation. Shewhart remains better for shifts of 3$\sigma$ or more.
+
+\textbf{Limitations.} (i)~The study uses a validated simulation, not production data from a partner company. A real-data case study, for example on the UCI SECOM dataset or plant data obtained with permission, is future work. (ii)~We studied individual observations and step shifts only, not subgroups, linear drifts or variance changes. (iii)~The cost translation in Table~\ref{tab:practical} rests on illustrative assumptions. (iv)~We did not study combined Shewhart--CUSUM charts, fast initial response~\cite{lucas1982} or self-starting charts, which address some of the weaknesses we found.
+
+\section*{Author Contributions}
+Ahmed Ali: theory and calibration code, Monte Carlo simulation, validation (E1, E2, E5). Ibrahim Othman: robustness and Phase~I experiments (E3, E4), standards analysis, writing and figures. Both authors designed the study, checked all results and approved the paper.
+
+\section*{AI Usage Statement}
+We used Claude (Anthropic), an AI assistant, to help write and debug the simulation code and to improve the English of the paper. All numbers come from the code in our public repository, which we ran ourselves. We checked every reference ourselves. The AI was not used to invent results or references.
+
+\section*{Reproducibility}
+Code, data-generation scripts and all results: \url{https://github.com/Bika159/spc-medical-device-charts}. Run \texttt{python run\_all.py} (fixed seed 20261216).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
