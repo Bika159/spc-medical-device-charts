@@ -95,12 +95,7 @@ For small shifts the improvement is large. At $\delta=0.5$ the Shewhart chart ne
 \label{tab:main}
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{C{0.6cm}C{1.65cm}C{1.65cm}C{1.65cm}C{1.65cm}}
-\toprule
-$\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \input{tables/tab_main.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \begin{figure}[t]
@@ -117,12 +112,7 @@ Table~\ref{tab:delay} and Fig.~\ref{fig:delay} show that the ranking holds when 
 \caption{Steady-state conditional detection delay (samples), shift after $\tau=50$. The 95\% CI half-width is below 2.1\% of the mean in every cell. Bold: best chart.}
 \label{tab:delay}
 \centering\footnotesize
-\begin{tabular}{ccccc}
-\toprule
-$\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \input{tables/tab_delay.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \begin{figure}[t]
@@ -140,12 +130,7 @@ $\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \label{tab:robust}
 \centering\scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lcccc}
-\toprule
-Scenario & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \input{tables/tab_robust.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \textbf{Phase I estimation (E4).} Table~\ref{tab:phase1} and Fig.~\ref{fig:phase1} show the results. With only $m=25$ Phase~I observations, a common practice, 41\% of Shewhart charts and 52--59\% of CUSUM/EWMA charts had ARL$_0<200$, that is, at least 85\% more false alarms than designed. Even at $m=200$ the figure was 17--20\%. Only with $m=500$ did it fall to 4--6\%. This agrees with~\cite{jensen2006}. Estimation error affects the alternatives slightly more than Shewhart, but it does not remove their detection advantage.
@@ -155,12 +140,7 @@ Scenario & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \label{tab:phase1}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{ccccc}
-\toprule
-$m$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \input{tables/tab_phase1.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \begin{figure}[t]
@@ -187,12 +167,7 @@ $m$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \label{tab:practical}
 \centering\scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{ccccc}
-\toprule
-$\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule
 \input{tables/tab_practical.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \textbf{Links to standards.} ISO~13485 clauses 7.5.6 and 8.2.5 require that validated processes be monitored and stay in their validated state~\cite{iso13485}. The GHTF guidance names control charts as a monitoring tool~\cite{ghtf2004}. Our results support three practical rules:

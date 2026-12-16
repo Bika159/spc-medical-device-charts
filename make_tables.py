@@ -8,6 +8,22 @@ RES = ROOT / "results"
 OUT = ROOT / "paper" / "tables"
 CH = ["Shewhart", "CUSUM", "EWMA-0.1", "EWMA-0.2"]
 HDR = r"$\delta$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule"
+SPECS = {
+    "tab_main": (r"\begin{tabular}{C{0.6cm}C{1.65cm}C{1.65cm}C{1.65cm}C{1.65cm}}", HDR),
+    "tab_delay": (r"\begin{tabular}{ccccc}", HDR),
+    "tab_robust": (r"\begin{tabular}{lcccc}",
+                   r"Scenario & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule"),
+    "tab_phase1": (r"\begin{tabular}{ccccc}",
+                   r"$m$ & Shewhart & CUSUM & EWMA$_{0.1}$ & EWMA$_{0.2}$ \\ \midrule"),
+    "tab_practical": (r"\begin{tabular}{ccccc}", HDR),
+}
+
+
+def write(name, lines):
+    """Write a complete tabular, so main.tex can \\input it outside the tabular."""
+    begin, head = SPECS[name]
+    body = [begin, r"\toprule", head] + lines + [r"\bottomrule", r"\end{tabular}"]
+    (OUT / f"{name}.tex").write_text("\n".join(body) + "\n")
 
 
 def fmt(v):
@@ -28,7 +44,7 @@ def table_main():
                 txt = r"\textbf{" + txt + "}"
             cells.append(txt + f" \\newline {{\\scriptsize ({fmt(r.arl_theory)})}}")
         lines.append(f"{s:g} & " + " & ".join(cells) + r" \\")
-    (OUT / "tab_main.tex").write_text("\n".join(lines) + "\n")
+    write("tab_main", lines)
     return e1.rel_err_pct.abs().max()
 
 
@@ -43,7 +59,7 @@ def table_delay():
             t = f"{fmt(g.loc[c].delay)}"
             cells.append(r"\textbf{" + t + "}" if c == best else t)
         lines.append(f"{s:g} & " + " & ".join(cells) + r" \\")
-    (OUT / "tab_delay.tex").write_text("\n".join(lines) + "\n")
+    write("tab_delay", lines)
 
 
 def table_robust():
@@ -56,8 +72,9 @@ def table_robust():
             a0 = g[(g.chart == c) & (g["shift"] == 0)].arl.iloc[0]
             a1 = g[(g.chart == c) & (g["shift"] == 1)].arl.iloc[0]
             cells.append(f"{a0:.0f} / {a1:.1f}")
-        lines.append(f"{sc} & " + " & ".join(cells) + r" \\")
-    (OUT / "tab_robust.tex").write_text("\n".join(lines) + "\n")
+        label = sc.replace("phi = ", r"$\phi=$").replace("Student-t", r"Student-$t$")
+        lines.append(f"{label} & " + " & ".join(cells) + r" \\")
+    write("tab_robust", lines)
 
 
 def table_phase1():
@@ -67,7 +84,7 @@ def table_phase1():
         g = g.set_index("chart").loc[CH]
         cells = [f"{g.loc[c].median_arl0:.0f} / {g.loc[c].pct_below_200:.0f}\\%" for c in CH]
         lines.append(f"{m} & " + " & ".join(cells) + r" \\")
-    (OUT / "tab_phase1.tex").write_text("\n".join(lines) + "\n")
+    write("tab_phase1", lines)
 
 
 def table_practical():
@@ -77,7 +94,7 @@ def table_practical():
         g = g.set_index("chart").loc[CH]
         cells = [f"{g.loc[c].hours_to_detect:.1f} h / {g.loc[c].extra_nonconforming:.1f}" for c in CH]
         lines.append(f"{s:g} & " + " & ".join(cells) + r" \\")
-    (OUT / "tab_practical.tex").write_text("\n".join(lines) + "\n")
+    write("tab_practical", lines)
 
 
 def main():
